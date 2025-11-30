@@ -13,7 +13,7 @@ public class SpendingWebTest {
   private static final Config CFG = Config.getInstance();
 
   @Spending(
-      username = "duck",
+      username = "1234",
       category = "Обучение",
       description = "Обучение Advanced 2.0",
       amount = 79990
@@ -23,7 +23,7 @@ public class SpendingWebTest {
     final String newDescription = "Обучение Niffler Next Generation";
 
     Selenide.open(CFG.frontUrl(), LoginPage.class)
-        .login("duck", "12345")
+        .login("1234", "1234")
         .editSpending(spend.description())
         .setNewSpendingDescription(newDescription)
         .save();
