@@ -39,8 +39,15 @@ public class RegistrationTest {
     @Test
     public void shouldRegisterNewUser() {
         loginPage
-                .clickCreateNewAccount().
-                registerNewUser(randomString, randomString);
+                .clickCreateNewAccount()
+                        .registerNewUser(randomString, randomString);
+    }
+
+    @Test
+    public void shouldNotRegisterNewUserWithExistingUsername() {
+        loginPage.clickCreateNewAccount()
+                .registerNewUser(randomString, randomString);
+                // проверка
     }
 
     @AfterEach

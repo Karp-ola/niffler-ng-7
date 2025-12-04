@@ -45,10 +45,10 @@ public class SpendApiClient {
       return response.body();
   }
 
-  public SpendJson getSpendById(String id) {
+  public SpendJson getSpendById(String id, String username) {
     final Response<SpendJson> response;
       try {
-          response = spendApi.getSpendsById(id)
+          response = spendApi.getSpendsById(id, username)
                   .execute();
       } catch (IOException e) {
           throw new RuntimeException(e);
@@ -80,10 +80,10 @@ public class SpendApiClient {
   }
 
 
-  public List<CategoryJson> getCategories(String username) {
+  public List<CategoryJson> getCategories(String username, boolean excludeArchived) {
     final Response<List<CategoryJson>> response;
     try {
-      response = spendApi.getCategories(username).execute();
+      response = spendApi.getCategories(username, excludeArchived).execute();
     } catch (IOException e) {
       throw new RuntimeException(e);
     }
