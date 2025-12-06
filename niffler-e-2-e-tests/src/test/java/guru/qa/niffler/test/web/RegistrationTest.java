@@ -2,14 +2,16 @@ package guru.qa.niffler.test.web;
 
 import com.codeborne.selenide.Selenide;
 import guru.qa.niffler.config.Config;
+import guru.qa.niffler.jupiter.extension.BrowserExtension;
 import guru.qa.niffler.page.LoginPage;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.Random;
 import java.util.stream.Collectors;
 
+@ExtendWith(BrowserExtension.class)
 public class RegistrationTest {
 
     private static final Config CONF = Config.getInstance();
@@ -48,10 +50,5 @@ public class RegistrationTest {
         loginPage.clickCreateNewAccount()
                 .registerNewUser(randomString, randomString);
                 // проверка
-    }
-
-    @AfterEach
-    public void closeBrowser() {
-        Selenide.closeWebDriver();
     }
 }
