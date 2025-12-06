@@ -54,4 +54,37 @@ public class ProfileTest {
                 .submitUnarchive()
                 .checkCategoryInActiveCategoryList(category.name());
     }
+
+    @Test
+    void archiveCategoryTest(CategoryJson category)  {
+        Selenide.open(CONF.frontUrl(), LoginPage.class)
+                .login("123456", "123456")
+                .checkSpendingTitleText()
+                .goToProfilePage()
+                .checkProfileTitleIsPresent()
+                .archiveCategory(category.name())
+                .submitArchivation()
+                .checkSuccessArchiveMessageShown()
+                .clickShowArchivedCategoriesRadioBtn()
+                .checkCategoryInArchiveCategoryList(category.name());
+    }
+
+    @Category(
+            username = "123456",
+            archive = true
+    )
+    @Test
+    void unarchiveCategoryTest(CategoryJson category) {
+        Selenide.open(CONF.frontUrl(), LoginPage.class)
+                .login("123456", "123456")
+                .checkSpendingTitleText()
+                .goToProfilePage()
+                .checkProfileTitleIsPresent()
+                .archiveCategory(category.name())
+                .submitArchivation()
+                .clickShowArchivedCategoriesRadioBtn()
+                .unarchiveCategory(category.name())
+                .submitUnarchive()
+                .checkCategoryInActiveCategoryList(category.name());
+    }
 }
