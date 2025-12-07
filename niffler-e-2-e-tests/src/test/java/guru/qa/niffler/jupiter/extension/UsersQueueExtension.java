@@ -14,12 +14,15 @@ public class UsersQueueExtension implements BeforeEachCallback, ParameterResolve
 
     public static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(UsersQueueExtension.class);
     public static final Queue<StaticUser> EMPTY_USERS = new ConcurrentLinkedQueue<>();
-    public static final Queue<StaticUser> NOT_EMPTY_USER = new ConcurrentLinkedQueue<>();
+    public static final Queue<StaticUser> WITH_FRIEND_USERS = new ConcurrentLinkedQueue<>();
+    public static final Queue<StaticUser> WITH_INCOME_REQUEST_USERS = new ConcurrentLinkedQueue<>();
+    public static final Queue<StaticUser> WITH_OUTCOME_REQUEST_USERS = new ConcurrentLinkedQueue<>();
 
     static {
-        EMPTY_USERS.add(new StaticUser("olia", "1234", true));
-        NOT_EMPTY_USER.add(new StaticUser("barni", "Pl12", false));
-        NOT_EMPTY_USER.add(new StaticUser("wizard", "ao10ao", false));
+        EMPTY_USERS.add(new StaticUser("olika", "olika", null, null, null));
+        WITH_FRIEND_USERS.add(new StaticUser("barni", "Pl12", List.of("1234", "123456"), null, null));
+        WITH_INCOME_REQUEST_USERS.add(new StaticUser("wizard", "ao10ao", null, List.of("olika"), null));
+        WITH_OUTCOME_REQUEST_USERS.add(new StaticUser("hello", "qa12", null, null, List.of("1234", "ola")));
     }
 
     @SuppressWarnings("unchecked")
@@ -33,10 +36,13 @@ public class UsersQueueExtension implements BeforeEachCallback, ParameterResolve
                             Optional<StaticUser> user = Optional.empty();
                             StopWatch sw = StopWatch.createStarted();
                             while(user.isEmpty() && sw.getTime(TimeUnit.SECONDS) < 30) {
-                                user = Optional.ofNullable(ut.empty() ?
-                                        EMPTY_USERS.poll()
-                                        : NOT_EMPTY_USER.poll()
-                                );
+                               user = Optional.ofNullable(
+                                   switch (ut.value()) {
+                                    case EMPTY -> EMPTY_USERS.poll();
+                                    case WITH_FRIENDS -> WITH_FRIEND_USERS.poll();
+                                    case WITH_INCOME_REQUEST -> WITH_INCOME_REQUEST_USERS.poll();
+                                    case WITH_OUTCOME_REQUEST -> WITH_OUTCOME_REQUEST_USERS.poll();
+                               });
                             }
                             user.ifPresent(
                                     u -> {
@@ -71,11 +77,12 @@ public class UsersQueueExtension implements BeforeEachCallback, ParameterResolve
     public void afterEach(ExtensionContext context) throws Exception {
         Map<UserType, StaticUser> userMap =  context.getStore(NAMESPACE).get(context.getUniqueId(), Map.class);
         for(Map.Entry<UserType, StaticUser> e : userMap.entrySet()) {
-            if(e.getValue().empty()) {
-                EMPTY_USERS.add(e.getValue());
-            }
-            else {
-                NOT_EMPTY_USER.add(e.getValue());
+            UserType.Type userType = e.getKey().value();
+            switch (userType) {
+                case EMPTY -> EMPTY_USERS.add(e.getValue());
+                case WITH_FRIENDS -> WITH_FRIEND_USERS.add(e.getValue());
+                case WITH_INCOME_REQUEST -> WITH_INCOME_REQUEST_USERS.add(e.getValue());
+                case WITH_OUTCOME_REQUEST -> WITH_OUTCOME_REQUEST_USERS.add(e.getValue());
             }
         }
     }

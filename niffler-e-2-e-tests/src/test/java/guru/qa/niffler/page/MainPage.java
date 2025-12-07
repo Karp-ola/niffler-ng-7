@@ -13,6 +13,8 @@ public class MainPage {
   private final SelenideElement spendingTitle = $x("//div[@id='spendings']/h2");
   private final SelenideElement profileBtn = $x("//button[@aria-label='Menu']");
   private final SelenideElement profileOption = $x("//a[text()='Profile']");
+  private final SelenideElement friendsOption = $x("//a[text()='Friends']");
+  private final SelenideElement allPeopleOption = $x("//a[text()='All People']");
 
   private final String spendingTitleText = "History of Spendings";
 
@@ -34,5 +36,17 @@ public class MainPage {
     profileBtn.click();
     profileOption.click();
     return new ProfilePage();
+  }
+
+  public FriendsPage goToFriendsPage() {
+    profileBtn.click();
+    friendsOption.click();
+    return new FriendsPage();
+  }
+
+  public FriendsPage goToAllPeoplePage() {
+    profileBtn.click();
+    allPeopleOption.click();
+    return new FriendsPage();
   }
 }
