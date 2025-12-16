@@ -11,13 +11,15 @@ import guru.qa.niffler.page.LoginPage;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import static guru.qa.niffler.jupiter.annotation.UserType.Type.*;
+
 @ExtendWith({BrowserExtension.class, UsersQueueExtension.class})
 public class FriendTest {
 
     private static final Config CONF = Config.getInstance();
 
     @Test
-    void testWithEmptyUser(@UserType(UserType.Type.EMPTY) StaticUser user) throws InterruptedException {
+    void testWithEmptyUser(@UserType(EMPTY) StaticUser user) throws InterruptedException {
         FriendsPage friendsPage = new FriendsPage();
         Selenide.open(CONF.frontUrl(),LoginPage.class)
                 .login(user.username(), user.password())
@@ -28,7 +30,7 @@ public class FriendTest {
     }
 
     @Test
-    void friendShouldBePresentInFriendsTable(@UserType(UserType.Type.WITH_FRIENDS) StaticUser user) {
+    void friendShouldBePresentInFriendsTable(@UserType(WITH_FRIENDS) StaticUser user) {
         FriendsPage friendsPage = new FriendsPage();
         Selenide.open(CONF.frontUrl(),LoginPage.class)
                 .login(user.username(), user.password())
@@ -39,7 +41,7 @@ public class FriendTest {
     }
 
     @Test
-    void incomeInvitationBePresentInFriendsTable(@UserType(UserType.Type.WITH_INCOME_REQUEST) StaticUser user) {
+    void incomeInvitationBePresentInFriendsTable(@UserType(WITH_INCOME_REQUEST) StaticUser user) {
         FriendsPage friendsPage = new FriendsPage();
         Selenide.open(CONF.frontUrl(),LoginPage.class)
                 .login(user.username(), user.password())
@@ -50,7 +52,7 @@ public class FriendTest {
     }
 
     @Test
-    void outcomeInvitationBePresentInAllPeopleTable(@UserType(UserType.Type.WITH_OUTCOME_REQUEST) StaticUser user) {
+    void outcomeInvitationBePresentInAllPeopleTable(@UserType(WITH_OUTCOME_REQUEST) StaticUser user) {
         FriendsPage friendsPage = new FriendsPage();
         Selenide.open(CONF.frontUrl(),LoginPage.class)
                 .login(user.username(), user.password())

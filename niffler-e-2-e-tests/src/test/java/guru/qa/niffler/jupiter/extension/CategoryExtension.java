@@ -1,9 +1,10 @@
 package guru.qa.niffler.jupiter.extension;
 
-import com.github.javafaker.Faker;
 import guru.qa.niffler.api.SpendApiClient;
 import guru.qa.niffler.jupiter.annotation.Category;
+import guru.qa.niffler.jupiter.annotation.User;
 import guru.qa.niffler.model.CategoryJson;
+import guru.qa.niffler.utils.RandomDataUtils;
 import org.junit.jupiter.api.extension.*;
 import org.junit.platform.commons.support.AnnotationSupport;
 
@@ -14,28 +15,27 @@ public class CategoryExtension implements BeforeEachCallback, AfterTestExecution
     public static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(CategoryExtension.class);
 
     private final SpendApiClient spendApiClient = new SpendApiClient();
-    Faker faker = new Faker();
 
     @Override
     public void beforeEach(ExtensionContext context) {
-        AnnotationSupport.findAnnotation(context.getRequiredTestMethod(), Category.class)
-                .ifPresent(annotation -> {
-                            CategoryJson category = new CategoryJson(
-                                    UUID.randomUUID(),
-                                    faker.lorem().characters(1,5),
-                                    annotation.username(),
-                                    annotation.archive()
-                            );
-                            context.getStore(NAMESPACE).put(
-                                    context.getUniqueId(),
-                                    spendApiClient.addCategory(category)
-                            );
-                        });
+        AnnotationSupport.findAnnotation(context.getRequiredTestMethod(), User.class)
+                .ifPresent(userAnno -> {
+                    if (userAnno.categories().length < 1) {
+                        throw new RuntimeException("Category annotation must have at least one category");
+                    }
+                    Category categoryFromAnno = userAnno.categories()[0];  // берем первую категорию из массива - остальные игнорируем
+                    CategoryJson category = new CategoryJson(UUID.randomUUID(), RandomDataUtils.randomCategoryName(), userAnno.username(), categoryFromAnno.archive());
+                    context.getStore(NAMESPACE).put(
+                            context.getUniqueId(),
+                            spendApiClient.addCategory(category)
+                    );
+                });
     }
 
     @Override
     public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
         return parameterContext.getParameter().getType().isAssignableFrom(CategoryJson.class);
+
     }
 
     @Override

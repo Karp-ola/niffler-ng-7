@@ -2,6 +2,7 @@ package guru.qa.niffler.jupiter.extension;
 
 import guru.qa.niffler.api.SpendApiClient;
 import guru.qa.niffler.jupiter.annotation.Spending;
+import guru.qa.niffler.jupiter.annotation.User;
 import guru.qa.niffler.model.CategoryJson;
 import guru.qa.niffler.model.CurrencyValues;
 import guru.qa.niffler.model.SpendJson;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.extension.ParameterResolver;
 import org.junit.platform.commons.support.AnnotationSupport;
 
 import java.util.Date;
+import java.util.UUID;
 
 public class SpendingExtension implements BeforeEachCallback, ParameterResolver {
 
@@ -22,32 +24,31 @@ public class SpendingExtension implements BeforeEachCallback, ParameterResolver 
 
   @Override
   public void beforeEach(ExtensionContext context) throws Exception {
-    AnnotationSupport.findAnnotation(context.getRequiredTestMethod(), Spending.class)
-        .ifPresent(anno -> {
-          SpendJson spend = new SpendJson(
-              null,
-              new Date(),
-              new CategoryJson(
-                  null,
-                  anno.category(),
-                  anno.username(),
-                  false
-              ),
-              CurrencyValues.RUB,
-              anno.amount(),
-              anno.description(),
-              anno.username()
-          );
-          context.getStore(NAMESPACE).put(
-              context.getUniqueId(),
-              spendApiClient.createSpend(spend)
-          );
-        });
+    AnnotationSupport.findAnnotation(context.getRequiredTestMethod(), User.class)
+            .ifPresent(anno -> {
+                if(anno.spendings().length < 1){
+                    throw new RuntimeException ("At least one spending should be provided");
+                }
+                Spending spending = anno.spendings()[0];
+                SpendJson spend = new SpendJson(
+                        UUID.randomUUID(),
+                        new Date(),
+                        new CategoryJson(null, spending.category(), anno.username(), false),
+                        CurrencyValues.EUR,
+                        spending.amount(),
+                        spending.description(),
+                        anno.username()
+                );
+                context.getStore(NAMESPACE).put(
+                        context.getUniqueId(),
+                        spendApiClient.createSpend(spend)
+                );
+            });
   }
 
   @Override
   public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
-    return parameterContext.getParameter().getType().isAssignableFrom(SpendJson.class);
+      return parameterContext.getParameter().getType().isAssignableFrom(SpendJson.class);
   }
 
   @Override

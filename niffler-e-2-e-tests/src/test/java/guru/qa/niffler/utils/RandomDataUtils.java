@@ -4,7 +4,7 @@ import com.github.javafaker.Faker;
 
 public class RandomDataUtils {
 
-    static Faker faker = new Faker();
+    public static Faker faker = new Faker();
 
     public static String randomUsername(){
         return faker.name().username();
